@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
@@ -24,6 +24,10 @@ type StatsDraft = { buts: number; passes: number; jaunes: number; rouges: number
 export function MatchDetailPage() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
+  const location = useLocation()
+  const nearbyPushHint = (
+    location.state as { matchNearbyPush?: 'no_gps' | 'gps_ok' } | undefined
+  )?.matchNearbyPush
   const { user } = useAuth()
   const [match, setMatch] = useState<MatchRow | null>(null)
   const [parts, setParts] = useState<Part[]>([])
@@ -421,6 +425,21 @@ export function MatchDetailPage() {
       <Link to="/" className="text-sm font-semibold text-primary hover:underline">
         {t('match_detail.back_open')}
       </Link>
+
+      {nearbyPushHint && user?.id === match.organisateur_id ? (
+        <div
+          role="status"
+          className={`rounded-xl border px-4 py-3 text-sm leading-relaxed ${
+            nearbyPushHint === 'no_gps'
+              ? 'border-amber-500/35 bg-amber-500/10 text-amber-100'
+              : 'border-border bg-muted/30 text-muted-foreground'
+          }`}
+        >
+          {nearbyPushHint === 'no_gps'
+            ? t('match_detail.nearby_push_no_gps')
+            : t('match_detail.nearby_push_gps_explainer')}
+        </div>
+      ) : null}
 
       <Card className="shadow-md ring-1 ring-border/80">
         <div className="flex flex-wrap items-start justify-between gap-4">

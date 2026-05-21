@@ -85,7 +85,7 @@
   },
   "home": {
     "title": "Available matches",
-    "intro": "Book your spot — filter by place or text; turn on “Takap examples” to try the app without a filled database.",
+    "intro": "Book your spot — filter by place or text; turn on “Takap examples” to try the app without a filled database. Past scheduled slots are hidden even if still marked open in the database.",
     "cache_hint": "If this block doesn’t show after deploy: clear cache or use a private window.",
     "filters_title": "Search & filters",
     "demo_examples": "Takap examples",
@@ -186,7 +186,9 @@
     "msg_invite_sent": "Invite sent: the player gets a notification — they must tap “Join” to sign up (no reserved spot).",
     "equipe_vs": "{{home}} vs {{away}}",
     "equipe_unknown_short": "Team",
-    "equipe_score": "Score"
+    "equipe_score": "Score",
+    "nearby_push_no_gps": "No GPS saved for this venue: no nearby push was sent — pick a Google Maps suggestion for the place field (or configure a Maps key with autocomplete). The match still appears normally for everyone.",
+    "nearby_push_gps_explainer": "A ~10 km OneSignal geo push was requested. Recipients usually need push permission + sharing location with OneSignal (often weak or missing on web browsers; better on native app). Deploy the Edge function notify-match-nearby and set ONESIGNAL_APP_ID plus ONESIGNAL_REST_API_KEY in Supabase Edge secrets."
   },
   "tournois": {
     "list_title": "Tournaments",
@@ -451,7 +453,8 @@
   },
   "my_matches": {
     "title": "My matches (organizer)",
-    "empty": "You haven't created a match yet.",
+    "subtitle": "Open matches whose scheduled date/time hasn’t passed yet · finished or expired slots are hidden.",
+    "empty": "No upcoming open matches as organizer (finished matches or past slots excluded).",
     "create_cta": "Create a match →"
   },
   "invite_page": {

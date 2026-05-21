@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
 import type { MatchRow } from '@/types/database'
 import { Card } from '@/components/Card'
-import { formatDateForApp, formatHeure } from '@/lib/format'
+import { formatDateForApp, formatHeure, formatTodayLocalYmd, isMatchSchedulePast } from '@/lib/format'
 
 export function MyMatchesPage() {
   const { t } = useTranslation()
@@ -18,14 +18,20 @@ export function MyMatchesPage() {
     if (!user) return
     let cancelled = false
     ;(async () => {
+      const todayYmd = formatTodayLocalYmd()
       const { data, error } = await supabase
         .from('matchs')
         .select('*')
         .eq('organisateur_id', user.id)
+        .eq('statut', 'ouvert')
+        .gte('date_match', todayYmd)
         .order('date_match', { ascending: false })
       if (!cancelled) {
         if (error) setErr(error.message)
-        else setRows((data ?? []) as MatchRow[])
+        else {
+          const open = (data ?? []) as MatchRow[]
+          setRows(open.filter((m) => !isMatchSchedulePast(m.date_match, m.heure_match)))
+        }
         setLoading(false)
       }
     })()
@@ -39,6 +45,7 @@ export function MyMatchesPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-zinc-900">{t('my_matches.title')}</h1>
+      <p className="text-sm text-zinc-500">{t('my_matches.subtitle')}</p>
       {err && <Card className="border-red-200 bg-red-50 text-sm text-red-800">{err}</Card>}
       {rows.length === 0 && (
         <Card>

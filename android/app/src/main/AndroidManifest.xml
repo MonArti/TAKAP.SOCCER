@@ -9,7 +9,7 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
-        <!-- Clé Maps Android (restriction par package + SHA-1). Remplace @string/google_maps_key. -->
+        <!-- Clï¿½ Maps Android (restriction par package + SHA-1). Remplace @string/google_maps_key. -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/google_maps_key" />

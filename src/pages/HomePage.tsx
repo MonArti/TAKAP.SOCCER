@@ -12,7 +12,14 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { formatDateForApp, formatHeure, formatHeureAffichage, normalizeSearch } from '@/lib/format'
+import {
+  formatDateForApp,
+  formatHeure,
+  formatHeureAffichage,
+  formatTodayLocalYmd,
+  isMatchSchedulePast,
+  normalizeSearch,
+} from '@/lib/format'
 import {
   getDemoMatchsOuverts,
   getDemoVillesJoueurs,
@@ -117,10 +124,12 @@ export function HomePage() {
     ;(async () => {
       setLoading(true)
       setRemoteWarn(null)
+      const todayYmd = formatTodayLocalYmd()
       const { data: matchs, error: e1 } = await supabase
         .from('matchs')
         .select('*')
         .eq('statut', 'ouvert')
+        .gte('date_match', todayYmd)
         .order('date_match', { ascending: true })
       if (e1) {
         if (!cancelled) {
@@ -130,7 +139,7 @@ export function HomePage() {
         setLoading(false)
         return
       }
-      const list = matchs ?? []
+      const list = (matchs ?? []).filter((m) => !isMatchSchedulePast(m.date_match, m.heure_match))
       if (list.length === 0) {
         if (!cancelled) {
           setRows([])
@@ -177,7 +186,7 @@ export function HomePage() {
 
   const combined = useMemo(() => {
     const realItems: HomeListItem[] = rows.map((m) => ({ kind: 'real', m }))
-    const demoRaw = getDemoMatchsOuverts()
+    const demoRaw = getDemoMatchsOuverts().filter((d) => !isMatchSchedulePast(d.date, d.heure))
     const demoItems: HomeListItem[] = showDemo
       ? demoRaw
           .map((d) => resolveDemoMatchOuvert(d))

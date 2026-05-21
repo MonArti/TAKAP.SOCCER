@@ -85,7 +85,7 @@
   },
   "home": {
     "title": "Matchs disponibles",
-    "intro": "Réserve ta place — filtre par lieu ou texte ; active « Exemples Takap » pour tester sans base remplie.",
+    "intro": "Réserve ta place — filtre par lieu ou texte ; active « Exemples Takap » pour tester sans base remplie. Les créneaux déjà passés (date et heure), même encore ouverts en base, sont masqués.",
     "cache_hint": "Si ce bloc n'apparaît pas après déploiement : vide le cache ou ouvre en navigation privée.",
     "filters_title": "Recherche & filtres",
     "demo_examples": "Exemples Takap",
@@ -186,7 +186,9 @@
     "msg_invite_sent": "Invitation envoyée : le joueur reçoit une notification avec un rappel — il doit cliquer sur « Rejoindre » pour s'inscrire (aucune place réservée).",
     "equipe_vs": "{{home}} vs {{away}}",
     "equipe_unknown_short": "Équipe",
-    "equipe_score": "Score"
+    "equipe_score": "Score",
+    "nearby_push_no_gps": "Pas de GPS enregistré pour ce lieu : aucune notification push « à proximité » n’a été envoyée (il faut choisir une suggestion dans le champ lieu Google Maps ou configurer une clé Maps avec autocomplétion). Le match reste bien visible pour tout le monde sur l’app.",
+    "nearby_push_gps_explainer": "Une alerte rayon ~10 km a été demandée via OneSignal aux abonnés qui ont activé les notifications et partagent leur position avec OneSignal — sur navigateur il y a souvent peu ou pas de géolocalisation ; sur l’app mobile il faut accepter géolocalisation + notifications. Vérifie aussi que les secrets ONESIGNAL_* sont configurés pour la fonction Edge notify-match-nearby."
   },
   "tournois": {
     "list_title": "Tournois",
@@ -451,7 +453,8 @@
   },
   "my_matches": {
     "title": "Mes matchs (organisateur)",
-    "empty": "Tu n'as pas encore créé de match.",
+    "subtitle": "Matchs encore ouverts dont la date/heure n’est pas encore passée · terminés ou créneaux périmérés sont masqués.",
+    "empty": "Aucun match ouvert à venir en tant qu’organisateur (matchs terminés ou créneaux déjà passés exclus).",
     "create_cta": "Créer un match →"
   },
   "invite_page": {

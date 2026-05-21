@@ -85,7 +85,7 @@
   },
   "home": {
     "title": "Partidos disponibles",
-    "intro": "Reserva tu plaza — filtra por lugar o texto; activa «Ejemplos Takap» para probar sin base de datos.",
+    "intro": "Reserva tu plaza — filtra por lugar o texto; activa «Ejemplos Takap» para probar sin base de datos. Los horarios ya pasados se ocultan aunque el partido siga «abierto» en la base.",
     "cache_hint": "Si no ves este bloque tras el despliegue: vacía la caché o usa una ventana privada.",
     "filters_title": "Búsqueda y filtros",
     "demo_examples": "Ejemplos Takap",
@@ -181,7 +181,9 @@
     "msg_notes_saved": "¡Notas guardadas!",
     "err_notes_min": "Selecciona al menos una nota (1–5 estrellas) para un jugador.",
     "err_invite_dup": "Ya existe una invitación para este jugador y partido.",
-    "msg_invite_sent": "Invitation envoyée : le joueur reçoit une notification avec un rappel — il doit cliquer sur « Unirse » pour s'inscrire (aucune place réservée)."
+    "msg_invite_sent": "Invitation envoyée : le joueur reçoit une notification avec un rappel — il doit cliquer sur « Unirse » pour s'inscrire (aucune place réservée).",
+    "nearby_push_no_gps": "Sin coordenadas GPS del lugar no se ha enviado ningún push « cerca »; elige una sugerencia de Google Maps en el campo lugar (o configura la clave de Maps). El partido sigue visible.",
+    "nearby_push_gps_explainer": "Se ha solicitado un push geo ~10 km con OneSignal. Los destinatarios suelen tener notificaciones y compartir ubicación con OneSignal (en navegador a menudo falta geolocalización; mejor en la app nativa). Despliega la función Edge notify-match-nearby con los secretos ONESIGNAL_* en Supabase."
   },
   "tournois": {
     "list_title": "Torneos",
@@ -429,7 +431,8 @@
   },
   "my_matches": {
     "title": "Mis partidos (organizador)",
-    "empty": "Aún no has creado ningún partido.",
+    "subtitle": "Partidos abiertos cuya fecha/hora aún no ha pasado · terminados u horarios vencidos ocultos.",
+    "empty": "Sin partidos abiertos próximos como organizador (excluye terminados u horarios ya pasados).",
     "create_cta": "Crear un partido →"
   },
   "invite_page": {

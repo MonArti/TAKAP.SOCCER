@@ -163,25 +163,41 @@ export function CreateMatchPage() {
       joueur_id: user.id,
       a_paye: false,
     })
+
+    const notifyNearbyIfPossible = async (matchUuid: string) => {
+      const { data: fnData, error: fnErr } = await supabase.functions.invoke('notify-match-nearby', {
+        body: { match_id: matchUuid },
+      })
+      if (fnErr) {
+        console.warn('[Takap] notify-match-nearby:', fnErr.message)
+        return
+      }
+      const body = fnData as { skipped?: boolean; reason?: string; error?: string; ok?: boolean } | null
+      if (body?.skipped) {
+        console.info('[Takap] notify-match-nearby skipped:', body.reason ?? 'unknown')
+      } else if (body?.error) {
+        console.warn('[Takap] notify-match-nearby response:', body.error, body)
+      } else if (import.meta.env.DEV) {
+        console.info('[Takap] notify-match-nearby ok:', body)
+      }
+    }
+
+    const navState =
+      lieuLat != null && lieuLng != null
+        ? ({ matchNearbyPush: 'gps_ok' as const } as { matchNearbyPush: 'gps_ok' })
+        : ({ matchNearbyPush: 'no_gps' as const } as { matchNearbyPush: 'no_gps' })
+
     if (partErr && partErr.code !== '23505' && !partErr.message.toLowerCase().includes('duplicate')) {
       setPending(false)
       setErr(t('create_match.err_org_participation', { message: partErr.message }))
-      nav(`/matchs/${id}`)
-      void supabase.functions
-        .invoke('notify-match-nearby', { body: { match_id: id } })
-        .then(({ error: fnErr }) => {
-          if (fnErr) console.warn('[Takap] notify-match-nearby:', fnErr.message)
-        })
+      nav(`/matchs/${id}`, { state: navState })
+      void notifyNearbyIfPossible(id)
       return
     }
 
     setPending(false)
-    nav(`/matchs/${id}`)
-    void supabase.functions
-      .invoke('notify-match-nearby', { body: { match_id: id } })
-      .then(({ error: fnErr }) => {
-        if (fnErr) console.warn('[Takap] notify-match-nearby:', fnErr.message)
-      })
+    nav(`/matchs/${id}`, { state: navState })
+    void notifyNearbyIfPossible(id)
   }
 
   return (
