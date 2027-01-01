@@ -48,7 +48,12 @@
     "no_players_yet": "Aucun joueur inscrit — sois le premier.",
     "organizer_line": "Organisateur · {{name}}",
     "me": "Moi",
-    "dash": "—"
+    "dash": "—",
+    "score": "Score",
+    "score_domicile": "Score domicile",
+    "score_exterieur": "Score extérieur",
+    "tournoi_optionnel": "Tournoi (optionnel)",
+    "tournoi_aucun": "Aucun tournoi"
   },
   "brand": {
     "title": "Takap Soccer",

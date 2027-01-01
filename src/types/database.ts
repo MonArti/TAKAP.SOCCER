@@ -39,6 +39,7 @@ export type MatchRow = {
   /** FK optionnelle vers `equipes`. */
   equipe_domicile_id?: string | null
   equipe_exterieur_id?: string | null
+  tournoi_id?: string | null
   score_domicile?: number | null
   score_exterieur?: number | null
   created_at: string
@@ -125,6 +126,10 @@ export type EquipeRow = {
   stade: string | null
   nb_victoires?: number | null
   nb_defaites?: number | null
+  nb_nuls?: number | null
+  points?: number | null
+  buts_pour?: number | null
+  buts_contre?: number | null
   nb_matchs?: number | null
   code_invitation?: string | null
   created_by?: string | null
@@ -243,6 +248,7 @@ export type Database = {
           niveau?: MatchNiveau
           equipe_domicile_id?: string | null
           equipe_exterieur_id?: string | null
+          tournoi_id?: string | null
           score_domicile?: number | null
           score_exterieur?: number | null
           created_at?: string

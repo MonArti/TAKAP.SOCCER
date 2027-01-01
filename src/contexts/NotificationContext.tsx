@@ -51,6 +51,17 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     void refresh()
   }, [refresh])
 
+  useEffect(() => {
+    if (!user) return
+    const channel = supabase
+      .channel(`notifications:${user.id}`)
+      .on('postgres_changes',
+        { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${user.id}` },
+        () => { void refresh() })
+      .subscribe()
+    return () => { void supabase.removeChannel(channel) }
+  }, [user, refresh])
+
   const unreadCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications])
 
   const markAsRead = useCallback(

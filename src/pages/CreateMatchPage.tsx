@@ -42,6 +42,8 @@ export function CreateMatchPage() {
   const [equipeOptions, setEquipeOptions] = useState<{ id: string; nom: string }[]>([])
   const [homeTeamId, setHomeTeamId] = useState('')
   const [awayTeamId, setAwayTeamId] = useState('')
+  const [tournoiOptions, setTournoiOptions] = useState<{ id: string; nom: string }[]>([])
+  const [tournoiId, setTournoiId] = useState('')
 
   useEffect(() => {
     const input = lieuInputRef.current
@@ -103,6 +105,9 @@ export function CreateMatchPage() {
     void fetchAllEquipesForSelect().then((opts) => {
       if (!c) setEquipeOptions(opts)
     })
+    void supabase.from('tournois').select('id, nom').order('created_at', { ascending: false }).then(({ data }) => {
+      if (!c) setTournoiOptions((data ?? []) as { id: string; nom: string }[])
+    })
     return () => {
       c = true
     }
@@ -151,6 +156,9 @@ export function CreateMatchPage() {
 
     const home = homeTeamId.trim() || null
     const away = awayTeamId.trim() || null
+    if (tournoiId) {
+      await supabase.from('matchs').update({ tournoi_id: tournoiId }).eq('id', id)
+    }
     if (home || away) {
       const { error: teamErr } = await attachEquipesToMatch(id, home, away)
       if (teamErr) {
@@ -330,6 +338,14 @@ export function CreateMatchPage() {
             </div>
           </div>
           <p className="text-xs text-muted-foreground">{t('create_match.team_hint')}</p>
+          <div className="space-y-2">
+            <Label htmlFor="tournoi">{t('common.tournoi_optionnel')}</Label>
+            <select id="tournoi" value={tournoiId} onChange={(e) => setTournoiId(e.target.value)}
+              className="flex h-11 w-full rounded-lg border border-input bg-background px-3 text-sm shadow-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
+              <option value="">{t('common.tournoi_aucun')}</option>
+              {tournoiOptions.map((o) => <option key={o.id} value={o.id}>{o.nom}</option>)}
+            </select>
+          </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">

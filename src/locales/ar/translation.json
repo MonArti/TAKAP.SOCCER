@@ -48,7 +48,12 @@
     "no_players_yet": "لا يوجد لاعبون بعد — كن أول من ينضم.",
     "organizer_line": "المنظم · {{name}}",
     "me": "أنا",
-    "dash": "—"
+    "dash": "—",
+    "score": "النتيجة",
+    "score_domicile": "نتيجة المضيف",
+    "score_exterieur": "نتيجة الضيف",
+    "tournoi_optionnel": "بطولة (اختياري)",
+    "tournoi_aucun": "بدون بطولة"
   },
   "brand": {
     "title": "Takap Soccer",

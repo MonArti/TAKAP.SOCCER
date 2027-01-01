@@ -51,6 +51,8 @@ export function MatchDetailPage() {
   const [draftNotes, setDraftNotes] = useState<Record<string, number>>({})
   /** Évite de remettre loading=true quand seul `user` change (session / refresh) — ça provoquait un écran quasi vide et un clignotement. */
   const routeIdRef = useRef<string | undefined>(undefined)
+  const [scoreDom, setScoreDom] = useState('')
+  const [scoreExt, setScoreExt] = useState('')
   const [equipeNoms, setEquipeNoms] = useState<{ home: string; away: string }>({ home: '', away: '' })
 
   const load = useCallback(async () => {
@@ -72,6 +74,8 @@ export function MatchDetailPage() {
     }
     const matchRow = m as MatchRow
     setMatch(matchRow)
+    setScoreDom(matchRow.score_domicile != null ? String(matchRow.score_domicile) : '')
+    setScoreExt(matchRow.score_exterieur != null ? String(matchRow.score_exterieur) : '')
 
     const hid = matchRow.equipe_domicile_id
     const aid = matchRow.equipe_exterieur_id
@@ -319,7 +323,10 @@ export function MatchDetailPage() {
     setMsg(null)
     setErr(null)
     setActionPending(true)
-    const { error } = await supabase.from('matchs').update({ statut: 'termine' }).eq('id', id)
+    const sd = scoreDom.trim() === '' ? null : Math.max(0, parseInt(scoreDom, 10) || 0)
+    const se = scoreExt.trim() === '' ? null : Math.max(0, parseInt(scoreExt, 10) || 0)
+    const { error } = await supabase.from('matchs')
+      .update({ statut: 'termine', score_domicile: sd, score_exterieur: se }).eq('id', id)
     setActionPending(false)
     if (error) {
       setErr(error.message)
@@ -345,6 +352,9 @@ export function MatchDetailPage() {
         cartons_rouges: Math.max(0, Math.min(5, Math.floor(Number(d.rouges) || 0))),
       }
     })
+    const sd2 = scoreDom.trim() === '' ? null : Math.max(0, parseInt(scoreDom, 10) || 0)
+    const se2 = scoreExt.trim() === '' ? null : Math.max(0, parseInt(scoreExt, 10) || 0)
+    await supabase.from('matchs').update({ score_domicile: sd2, score_exterieur: se2 }).eq('id', id)
     const { error } = await supabase.from('stats_match_joueur').upsert(rows, {
       onConflict: 'match_id,joueur_id',
     })
@@ -622,6 +632,16 @@ export function MatchDetailPage() {
                 {t('match_detail.complete_hint')}
               </p>
             )}
+            <div className="mb-3 grid grid-cols-2 gap-3 max-w-sm">
+              <div className="space-y-1">
+                <Label htmlFor="score-dom" className="text-xs">{t('common.score_domicile')}{equipeNoms.home ? ` (${equipeNoms.home})` : ''}</Label>
+                <Input id="score-dom" type="number" min={0} value={scoreDom} onChange={(e) => setScoreDom(e.target.value)} className="h-10" />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="score-ext" className="text-xs">{t('common.score_exterieur')}{equipeNoms.away ? ` (${equipeNoms.away})` : ''}</Label>
+                <Input id="score-ext" type="number" min={0} value={scoreExt} onChange={(e) => setScoreExt(e.target.value)} className="h-10" />
+              </div>
+            </div>
             <Button
               variant="secondary"
               disabled={!canComplete || actionPending}
@@ -687,6 +707,16 @@ export function MatchDetailPage() {
             </Button>
           ) : (
             <div className="mt-4 space-y-4">
+              <div className="grid grid-cols-2 gap-3 max-w-sm">
+                <div className="space-y-1">
+                  <Label htmlFor="score-dom2" className="text-xs">{t('common.score_domicile')}{equipeNoms.home ? ` (${equipeNoms.home})` : ''}</Label>
+                  <Input id="score-dom2" type="number" min={0} value={scoreDom} onChange={(e) => setScoreDom(e.target.value)} className="h-10" />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="score-ext2" className="text-xs">{t('common.score_exterieur')}{equipeNoms.away ? ` (${equipeNoms.away})` : ''}</Label>
+                  <Input id="score-ext2" type="number" min={0} value={scoreExt} onChange={(e) => setScoreExt(e.target.value)} className="h-10" />
+                </div>
+              </div>
               <ul className="space-y-4">
                 {parts.map((p) => {
                   const d = statsDraft[p.joueur_id] ?? { buts: 0, passes: 0, jaunes: 0, rouges: 0 }
