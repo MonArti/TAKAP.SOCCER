@@ -75,7 +75,7 @@ serve(async (req) => {
       filters: [
         {
           field: 'location',
-          radius: 10000,
+          radius: 20000,
           lat: Number(match.lieu_lat),
           long: Number(match.lieu_lng),
         },
